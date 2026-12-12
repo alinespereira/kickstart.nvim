@@ -99,7 +99,7 @@ do
   vim.g.maplocalleader = ' '
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
-  vim.g.have_nerd_font = false
+  vim.g.have_nerd_font = true
 
   -- [[ Setting options ]]
   --  See `:help vim.o`
@@ -107,7 +107,7 @@ do
   --  For more options, you can see `:help option-list`
 
   -- Make line numbers default
-  -- vim.o.number = true
+  vim.o.number = true
   -- You can also add relative line numbers, to help with jumping.
   --  Experiment for yourself to see if you like it!
   vim.o.relativenumber = true
@@ -805,7 +805,12 @@ do
   --    :Mason
   --
   -- You can press `g?` for help in this menu.
-  local ensure_installed = vim.tbl_keys(servers or {})
+  -- Servers listed here come from the system and are NOT installed by Mason.
+  -- ocamllsp must be built against the active opam switch's compiler, so it is
+  -- installed with `opam install ocaml-lsp-server` instead.
+  local external_servers = { ocamllsp = true }
+
+  local ensure_installed = vim.tbl_filter(function(name) return not external_servers[name] end, vim.tbl_keys(servers or {}))
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
   })
@@ -816,6 +821,29 @@ do
     vim.lsp.config(name, server)
     vim.lsp.enable(name)
   end
+
+  -- [[ OCaml ]]
+  -- Merlin-style commands on top of ocamllsp (type enclosing, holes, ml/mli switch).
+  -- See https://github.com/tarides/ocaml.nvim
+  -- Keymaps live under <leader>o to avoid clashing with <leader>s (search) and <leader>t (toggle).
+  vim.pack.add { gh 'tarides/ocaml.nvim' }
+  require('ocaml').setup {
+    keymaps = {
+      jump_next_hole = '<leader>on',
+      jump_prev_hole = '<leader>op',
+      construct = '<leader>oc',
+      jump = '<leader>oj',
+      phrase_prev = '<leader>o[',
+      phrase_next = '<leader>o]',
+      infer = '<leader>oi',
+      switch_ml_mli = '<leader>os',
+      type_enclosing = '<leader>ot',
+      type_enclosing_grow = '<Up>',
+      type_enclosing_shrink = '<Down>',
+      type_enclosing_increase = '<Right>',
+      type_enclosing_decrease = '<Left>',
+    },
+  }
 end
 
 -- ============================================================
@@ -953,7 +981,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'ocaml', 'ocaml_interface' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
