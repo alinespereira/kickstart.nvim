@@ -120,6 +120,10 @@ local servers = {
     cmd = { 'ocamllsp' },
   },
 
+  hls = {
+    cmd = { 'haskell-language-server-wrapper', '--lsp' },
+  },
+
   stylua = {}, -- Used to format Lua code
 
   -- Special Lua Config, as recommended by neovim help docs
@@ -179,12 +183,14 @@ require('mason-lspconfig').setup {
 -- You can press `g?` for help in this menu.
 -- Servers listed here come from the system and are NOT installed by Mason.
 -- ocamllsp must be built against the active opam switch's compiler, so it is
--- installed with `opam install ocaml-lsp-server` instead.
-local external_servers = { ocamllsp = true }
+-- installed with `opam install ocaml-lsp-server` instead. Likewise, hls must match
+-- the GHC version, so it is managed by ghcup (`ghcup install hls`).
+local external_servers = { ocamllsp = true, hls = true }
 
 local ensure_installed = vim.tbl_filter(function(name) return not external_servers[name] end, vim.tbl_keys(servers or {}))
 vim.list_extend(ensure_installed, {
   -- You can add other tools here that you want Mason to install
+  'ruff', -- Python formatter fallback when the project has no .venv/bin/ruff (see conform.lua)
 })
 
 require('mason-tool-installer').setup { ensure_installed = ensure_installed }

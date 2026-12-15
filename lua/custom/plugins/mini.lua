@@ -35,6 +35,14 @@ require('mini.ai').setup {
 -- - sr)'  - [S]urround [R]eplace [)] [']
 require('mini.surround').setup()
 
+-- Align text by a delimiter (=, ->, ::, etc.)
+--
+-- - gaip=      - [G]o [A]lign [I]nner [P]aragraph by '='
+-- - gaip s->   - align paragraph by a custom pattern ('->'): type 's', then the pattern, then <CR>
+-- - gA         - same as ga, but with a live preview (press <CR> to accept, <Esc> to cancel)
+-- In visual mode, select the lines and press ga / gA.
+require('mini.align').setup()
+
 -- Simple and easy statusline.
 --  You could remove this setup call if you don't like it,
 --  and try some other statusline plugin
