@@ -219,6 +219,17 @@ do
   -- or just use <C-\><C-n> to exit terminal mode
   vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
+  -- Reload the config: re-source init.lua and re-run the plugin modules.
+  --  `require` caches modules, so the custom.* entries are cleared first,
+  --  otherwise `require 'custom.plugins'` would be a no-op on reload.
+  vim.keymap.set('n', '<leader>sR', function()
+    for name in pairs(package.loaded) do
+      if name:match '^custom%.' then package.loaded[name] = nil end
+    end
+    vim.cmd.source(vim.env.MYVIMRC)
+    vim.notify('Config recarregada', vim.log.levels.INFO)
+  end, { desc = 'Reload init.lua' })
+
   -- TIP: Disable arrow keys in normal mode
   -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
   -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
